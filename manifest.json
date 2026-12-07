@@ -1,0 +1,28 @@
+{
+  "name": "LEONIDA FM - GTA 6 24/7 Radio",
+  "short_name": "LEONIDA FM",
+  "description": "24/7 GTA 6 radio player with all 25 stations, live broadcast clock sync, Car Mode, interactive radio wheel, and local offline audio support.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080612",
+  "theme_color": "#080612",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

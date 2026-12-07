@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0914" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LEONIDA FM" />
+  <meta name="description" content="24/7 Leonida & Vice City Radio player with all 25 GTA 6 stations, live broadcast sync, GTA radio wheel, and local offline audio support." />
+  <title>LEONIDA FM | GTA 6 24/7 Radio</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css?v=9" />
+</head>
+<body>
+  <div class="ambient-bg" id="ambientBg" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <audio id="localAudio" preload="auto"></audio>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">VI</div>
+        <div class="brand-text">
+          <h1>LEONIDA FM</h1>
+          <span class="brand-sub" data-i18n="subtitle">24/7 GTA 6 Radio Network</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="live-pill" id="connectionPill" title="Broadcast status">
+          <span class="live-dot"></span>
+          <span id="connectionLabel">24/7 LIVE</span>
+        </div>
+
+        <button class="icon-btn drive-trigger" id="btnDriveMode" type="button" title="Car Mode (D)" aria-label="Open Car Mode">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"></path>
+            <circle cx="6.5" cy="16.5" r="2.5"></circle>
+            <circle cx="16.5" cy="16.5" r="2.5"></circle>
+          </svg>
+          <span class="btn-label" data-i18n="driveMode">Car Mode</span>
+        </button>
+
+        <button class="icon-btn" id="btnWheel" type="button" title="Radio Wheel (W)" aria-label="Open Radio Wheel">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="3"></circle>
+            <line x1="12" y1="3" x2="12" y2="9"></line>
+            <line x1="12" y1="15" x2="12" y2="21"></line>
+            <line x1="3" y1="12" x2="9" y2="12"></line>
+            <line x1="15" y1="12" x2="21" y2="12"></line>
+          </svg>
+          <span class="btn-label" data-i18n="wheel">Wheel</span>
+        </button>
+
+        <button class="icon-btn" id="btnOfflineMgr" type="button" title="Offline Audio Files" aria-label="Manage Offline Audio">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span class="btn-label" data-i18n="offlineFiles">Offline Audio</span>
+        </button>
+
+        <button class="icon-btn" id="btnSfx" type="button" title="Toggle FM Static SFX" aria-label="Toggle FM Static Sound">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path>
+            <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path>
+            <circle cx="12" cy="12" r="2"></circle>
+            <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path>
+            <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path>
+          </svg>
+          <span class="btn-label" id="sfxLabel">FM SFX</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="main-grid">
+      <!-- Left / Hero: Active Radio Deck -->
+      <section class="deck-card" aria-label="Active Radio Player">
+        <div class="deck-top">
+          <div class="station-art" id="stationArt">
+            <img id="stationThumb" alt="" loading="lazy" />
+            <div class="yt-embed-wrap" id="ytHost">
+              <div id="ytPlayer"></div>
+            </div>
+            <div class="art-overlay">
+              <span class="art-freq" id="activeFreq">88.1 FM</span>
+            </div>
+            <div class="tuning-static" id="tuningStatic" aria-hidden="true"></div>
+          </div>
+
+          <div class="station-meta">
+            <div class="meta-badges">
+              <span class="badge-genre" id="activeGenre">'80s Pop &amp; Synth-Pop</span>
+              <span class="badge-source" id="activeSource">24/7 STREAM</span>
+            </div>
+            <h2 class="station-title" id="activeName">Vice City FM</h2>
+
+            <div class="now-playing-box">
+              <div class="np-label" data-i18n="nowPlaying">NOW ON AIR</div>
+              <div class="np-track" id="nowTrack">Press Tune In to start 24/7 radio</div>
+              <div class="np-next" id="nextTrack"></div>
+            </div>
+
+            <!-- Live Visualizer -->
+            <div class="visualizer" id="visualizer" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 24/7 Broadcast Progress Bar -->
+        <div class="broadcast-bar">
+          <div class="time-row">
+            <span id="clockCurrent">00:00:00</span>
+            <span class="sync-status" id="syncStatus">LIVE BROADCAST CLOCK</span>
+            <span id="clockTotal">06:08:56</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="controls-row">
+          <div class="transport">
+            <button class="ctrl-btn" id="btnPrev" type="button" title="Previous Station (Left Arrow)" aria-label="Previous Station">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+              </svg>
+            </button>
+
+            <button class="play-btn" id="btnPlay" type="button" title="Play / Pause (Space)" aria-label="Play or Pause">
+              <svg id="iconPlay" viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <svg id="iconPause" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" hidden>
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+              </svg>
+              <span id="playBtnText" data-i18n="tuneIn">Tune In</span>
+            </button>
+
+            <button class="ctrl-btn" id="btnNext" type="button" title="Next Station (Right Arrow)" aria-label="Next Station">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+              </svg>
+            </button>
+
+            <button class="ctrl-btn" id="btnFav" type="button" title="Favorite Station" aria-label="Toggle Favorite">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+
+            <button class="ctrl-btn" id="btnResync" type="button" title="Resync to 24/7 Live Clock (S)" aria-label="Resync to Live Clock">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="volume-wrap">
+            <button class="ctrl-btn small" id="btnMute" type="button" title="Mute (M)" aria-label="Mute or Unmute">
+              <svg id="iconVol" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+            </button>
+            <input type="range" id="volumeSlider" min="0" max="100" value="80" aria-label="Volume" />
+            <span class="vol-num" id="volumeVal">80%</span>
+          </div>
+        </div>
+
+        <!-- Status / Notice Banner -->
+        <div class="notice-banner" id="noticeBanner" hidden></div>
+
+        <!-- Station Tracklist Accordion -->
+        <div class="tracklist-panel">
+          <button class="tracklist-toggle" id="btnTracklist" type="button" aria-expanded="false">
+            <span id="tracklistTitle" data-i18n="stationTracklist">Station Schedule &amp; Tracklist</span>
+            <span class="tracklist-count" id="tracklistCount">72 tracks</span>
+          </button>
+          <div class="tracklist-body" id="tracklistBody" hidden>
+            <ul class="tracklist-ul" id="tracklistUl"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right / Bottom: Station Directory -->
+      <section class="directory-card" aria-label="All Radio Stations">
+        <div class="dir-header">
+          <div class="dir-title-row">
+            <h3 data-i18n="allStations">All 25 Stations</h3>
+            <span class="dir-meta" id="dirCount">25 live</span>
+          </div>
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="searchInput" placeholder="Search stations, genres, or songs..." data-i18n-placeholder="searchPlaceholder" autocomplete="off" />
+          </div>
+          <div class="category-pills" id="categoryPills" role="tablist"></div>
+        </div>
+
+        <div class="station-grid" id="stationGrid"></div>
+      </section>
+    </main>
+
+    <!-- Footer Shortcuts -->
+    <footer class="footer-bar">
+      <div class="shortcuts">
+        <span><kbd>Space</kbd> <span data-i18n="keyPlay">Play/Pause</span></span>
+        <span><kbd>&larr;</kbd><kbd>&rarr;</kbd> <span data-i18n="keySwitch">Switch Station</span></span>
+        <span><kbd>W</kbd> <span data-i18n="keyWheel">Radio Wheel</span></span>
+        <span><kbd>D</kbd> <span data-i18n="driveMode">Car Mode</span></span>
+        <span><kbd>M</kbd> <span data-i18n="keyMute">Mute</span></span>
+      </div>
+      <div class="footer-credit">
+        <span data-i18n="footerNote">Zero backend. Runs locally or on GitHub Pages.</span>
+      </div>
+      <div class="footer-disclaimer" data-i18n="disclaimer">
+        Unofficial non-commercial fan project. Not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. All music, streams, and trademarks belong to their respective owners.
+      </div>
+    </footer>
+  </div>
+
+  <!-- Car / Driving Mode Full-Screen Overlay -->
+  <div class="drive-overlay" id="driveOverlay" hidden>
+    <div class="drive-shell" id="driveSwipeArea" role="dialog" aria-modal="true" aria-label="Car Mode Radio">
+      <div class="drive-top">
+        <div class="drive-status-group">
+          <span class="drive-badge">CAR MODE</span>
+          <span class="drive-wake" id="driveWakeBadge" hidden data-i18n="screenAwake">SCREEN AWAKE</span>
+        </div>
+        <div class="drive-top-actions">
+          <button class="drive-pill-btn" id="btnDriveVoice" type="button" aria-pressed="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+            </svg>
+            <span data-i18n="voiceAnnounce">Voice Readout</span>
+          </button>
+          <button class="drive-pill-btn exit" id="btnExitDrive" type="button" data-i18n="exitCarMode">Exit Car Mode</button>
+        </div>
+      </div>
+
+      <div class="drive-center">
+        <button class="drive-paddle" id="btnDrivePrev" type="button" aria-label="Previous Station">
+          <svg viewBox="0 0 24 24" width="44" height="44" fill="currentColor">
+            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+          </svg>
+          <span data-i18n="prev">PREV</span>
+        </button>
+
+        <div class="drive-readout" id="driveReadout">
+          <div class="drive-freq" id="driveFreq">88.1 FM</div>
+          <div class="drive-station" id="driveStation">Vice City FM</div>
+          <div class="drive-genre" id="driveGenre">'80s Pop &amp; Synth-Pop</div>
+          <div class="drive-track" id="driveTrack">Press Play to start radio</div>
+          <div class="drive-swipe-hint" data-i18n="swipeHint">Swipe left or right anywhere, or use steering wheel controls</div>
+        </div>
+
+        <button class="drive-paddle" id="btnDriveNext" type="button" aria-label="Next Station">
+          <svg viewBox="0 0 24 24" width="44" height="44" fill="currentColor">
+            <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+          </svg>
+          <span data-i18n="next">NEXT</span>
+        </button>
+      </div>
+
+      <div class="drive-play-row">
+        <button class="drive-play-btn" id="btnDrivePlay" type="button">
+          <svg id="driveIconPlay" viewBox="0 0 24 24" width="36" height="36" fill="currentColor">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <svg id="driveIconPause" viewBox="0 0 24 24" width="36" height="36" fill="currentColor" hidden>
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+          </svg>
+          <span id="drivePlayText" data-i18n="tuneIn">Tune In</span>
+        </button>
+      </div>
+
+      <div class="drive-presets-wrap">
+        <div class="drive-presets-header">
+          <span data-i18n="presetsTitle">CAR PRESETS</span>
+          <span class="drive-presets-tip" id="drivePresetTip" data-i18n="presetsTip">Tap to switch, hold to save current station</span>
+        </div>
+        <div class="drive-presets-grid" id="drivePresetsGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GTA 6 Interactive Radio Wheel Overlay -->
+  <div class="modal-backdrop wheel-backdrop" id="wheelModal" hidden>
+    <div class="wheel-container" role="dialog" aria-modal="true" aria-label="GTA 6 Radio Wheel">
+      <button class="wheel-close" id="btnCloseWheel" type="button" aria-label="Close Radio Wheel">&times;</button>
+      <div class="wheel-ring" id="wheelRing"></div>
+      <div class="wheel-center" id="wheelCenter">
+        <div class="wheel-center-freq" id="wheelCenterFreq">88.1 FM</div>
+        <div class="wheel-center-name" id="wheelCenterName">Vice City FM</div>
+        <div class="wheel-center-genre" id="wheelCenterGenre">'80s Pop &amp; Synth-Pop</div>
+        <div class="wheel-center-track" id="wheelCenterTrack"></div>
+        <div class="wheel-hint" data-i18n="wheelHint">Click a station or scroll to tune</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline Local Audio Manager Modal -->
+  <div class="modal-backdrop" id="offlineModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Offline Local Audio Manager">
+      <div class="modal-header">
+        <div>
+          <h3 data-i18n="offlineTitle">Offline Audio Library</h3>
+          <p class="modal-desc" data-i18n="offlineDesc">Attach local MP3, M4A, OGG, or WAV files to any station. Files stay in your browser and play with no internet connection.</p>
+        </div>
+        <button class="modal-close" id="btnCloseOffline" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="offline-list" id="offlineList"></div>
+      <div class="modal-footer">
+        <button class="secondary-btn" id="btnClearOffline" type="button" data-i18n="clearOffline">Remove All Local Files</button>
+        <button class="primary-btn" id="btnDoneOffline" type="button" data-i18n="done">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="stations-data.js?v=9"></script>
+  <script src="app.js?v=9"></script>
+</body>
+</html>
